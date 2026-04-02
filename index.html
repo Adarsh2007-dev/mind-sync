@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindSync AI – Productivity Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">🧠</span>
+      <span>MindSync AI</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" data-view="dashboard" class="nav-item active">
+        <span class="nav-icon">📊</span>
+        Dashboard
+      </a>
+      <a href="#" data-view="tasks" class="nav-item">
+        <span class="nav-icon">✓</span>
+        Tasks
+      </a>
+      <a href="#" data-view="focus" class="nav-item">
+        <span class="nav-icon">🎯</span>
+        Focus Mode
+      </a>
+      <a href="#" data-view="analytics" class="nav-item">
+        <span class="nav-icon">📈</span>
+        Analytics
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <button id="theme-toggle" class="theme-btn" title="Toggle dark/light mode">
+        🌙
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-container">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="greeting">
+        <h1 id="greeting-text">Good Morning!</h1>
+        <p id="date-time">Loading...</p>
+      </div>
+      <button id="request-notif-btn">Enable Notifications</button>
+    </header>
+
+    <!-- Dashboard View -->
+    <section id="dashboard-view" class="view active">
+      <!-- Stats Cards -->
+      <div class="stats-container">
+        <div class="stat-card">
+          <div class="stat-icon">📋</div>
+          <div class="stat-content">
+            <p class="stat-label">Total Tasks</p>
+            <p class="stat-value" id="stat-total">0</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-content">
+            <p class="stat-label">Completed</p>
+            <p class="stat-value" id="stat-completed">0</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⏱</div>
+          <div class="stat-content">
+            <p class="stat-label">Focus Hours</p>
+            <p class="stat-value" id="stat-focus">0</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🏆</div>
+          <div class="stat-content">
+            <p class="stat-label">Sessions</p>
+            <p class="stat-value" id="stat-sessions">0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Progress -->
+      <div class="section-card">
+        <h2>Today's Progress</h2>
+        <div class="progress-container">
+          <div class="circular-progress">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="54" class="progress-bg"></circle>
+              <circle cx="60" cy="60" r="54" class="progress-ring" id="progress-ring"></circle>
+            </svg>
+            <div class="progress-text">
+              <span id="progress-percent">0%</span>
+            </div>
+          </div>
+          <div class="progress-info">
+            <p id="progress-tasks">0 of 0 tasks completed</p>
+            <p class="text-secondary">Keep the momentum going! 💪</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upcoming Tasks -->
+      <div class="section-card">
+        <div class="section-header">
+          <h2>Upcoming Tasks</h2>
+          <button id="add-task-btn-dashboard" class="btn-secondary">+ Add Task</button>
+        </div>
+        <div id="dashboard-task-list" class="task-cards-container"></div>
+      </div>
+    </section>
+
+    <!-- Tasks View -->
+    <section id="tasks-view" class="view">
+      <div class="section-header">
+        <h2>All Tasks</h2>
+        <div class="filters">
+          <button data-filter="all" class="filter-btn active">All</button>
+          <button data-filter="today" class="filter-btn">Today</button>
+          <button data-filter="critical" class="filter-btn">Critical</button>
+          <button data-filter="overdue" class="filter-btn">Overdue</button>
+          <button data-filter="completed" class="filter-btn">Completed</button>
+        </div>
+      </div>
+
+      <!-- Add Task Form -->
+      <div class="task-form-card">
+        <h3>Create New Task</h3>
+        <form id="task-form">
+          <input type="text" id="task-title" placeholder="Task title" required />
+          <textarea id="task-desc" placeholder="Description (optional)"></textarea>
+          <input type="datetime-local" id="task-due" required />
+          <input type="number" id="task-est-time" placeholder="Est. minutes" min="5" value="30" />
+          <label class="reminder-label">
+            <input type="checkbox" id="task-reminder" />
+            Enable reminder (10 min before)
+          </label>
+          <button type="submit" class="btn-primary">Add Task</button>
+        </form>
+      </div>
+
+      <!-- Tasks List -->
+      <div id="tasks-list" class="task-cards-container"></div>
+    </section>
+
+    <!-- Focus Mode View -->
+    <section id="focus-view" class="view">
+      <div class="section-header">
+        <h2>Focus Mode</h2>
+        <p class="text-secondary">Select a task and start focusing</p>
+      </div>
+      <div id="focus-selector" class="focus-selector"></div>
+    </section>
+
+    <!-- Analytics View -->
+    <section id="analytics-view" class="view">
+      <div class="section-header">
+        <h2>Your Analytics</h2>
+      </div>
+      <div class="stats-container">
+        <div class="stat-card">
+          <p class="stat-label">Total Focus Time</p>
+          <p class="stat-value" id="analytics-total-focus">0h 0m</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Sessions Completed</p>
+          <p class="stat-value" id="analytics-sessions">0</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Avg. Focus Duration</p>
+          <p class="stat-value" id="analytics-avg-focus">0m</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Weekly Progress</p>
+          <p class="stat-value" id="analytics-weekly">0%</p>
+        </div>
+      </div>
+      <div class="section-card">
+        <h3>Focus History</h3>
+        <div id="focus-history-list" class="focus-history"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Focus Mode Full Screen Overlay -->
+  <div id="focus-overlay" class="focus-overlay hidden">
+    <!-- Work Screen -->
+    <div id="focus-work-screen" class="focus-screen active">
+      <div class="focus-blur-bg"></div>
+      <div class="focus-panel">
+        <button class="focus-close-btn" id="focus-exit-btn">×</button>
+        <div class="focus-content">
+          <h2 id="focus-task-title">Focus Mode</h2>
+          <div class="circular-timer">
+            <svg viewBox="0 0 200 200" class="timer-ring">
+              <circle cx="100" cy="100" r="90" class="timer-bg"></circle>
+              <circle cx="100" cy="100" r="90" class="timer-progress" id="timer-progress"></circle>
+            </svg>
+            <div class="timer-display">
+              <span id="focus-timer-text">25:00</span>
+            </div>
+          </div>
+          <p id="focus-mode-label" class="mode-label">Work Time</p>
+          <div class="focus-controls">
+            <button id="focus-pause-btn" class="btn-secondary">Pause</button>
+            <button id="focus-skip-btn" class="btn-secondary">Skip</button>
+          </div>
+          <p class="focus-tip" id="focus-tip">Stay focused. You got this! 💪</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Break Screen -->
+    <div id="focus-break-screen" class="focus-screen hidden">
+      <div class="focus-blur-bg"></div>
+      <div class="focus-panel break-panel">
+        <button class="focus-close-btn" id="break-exit-btn">×</button>
+        <div class="focus-content">
+          <h2>Time to Rest 🌟</h2>
+          <div class="circular-timer">
+            <svg viewBox="0 0 200 200" class="timer-ring">
+              <circle cx="100" cy="100" r="90" class="timer-bg"></circle>
+              <circle cx="100" cy="100" r="90" class="timer-progress" id="break-timer-progress"></circle>
+            </svg>
+            <div class="timer-display">
+              <span id="break-timer-text">05:00</span>
+            </div>
+          </div>
+          <div class="wellness-tips">
+            <div class="tip-item">
+              <span class="tip-emoji">💧</span>
+              <span>Hydrate! Drink some water.</span>
+            </div>
+            <div class="tip-item">
+              <span class="tip-emoji">👀</span>
+              <span>Look at something 20ft away.</span>
+            </div>
+            <div class="tip-item">
+              <span class="tip-emoji">🧘</span>
+              <span>Stretch or take a walk.</span>
+            </div>
+          </div>
+          <div class="focus-controls">
+            <button id="break-pause-btn" class="btn-secondary">Pause</button>
+            <button id="break-next-btn" class="btn-primary">Start Work</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Hydration/Wellness Reminder Modal -->
+  <div id="wellness-modal" class="modal hidden">
+    <div class="modal-content wellness-content">
+      <button class="modal-close" id="wellness-close">×</button>
+      <div id="wellness-message" class="wellness-message"></div>
+      <button class="btn-primary" id="wellness-ok">Got it!</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
